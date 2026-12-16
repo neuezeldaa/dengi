@@ -1,0 +1,36 @@
+# Сюда приложение присылает новые записи, правки и удаления.
+name: Запись из приложения
+run-name: ${{ inputs.title || 'Запись из приложения' }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      ops:
+        description: Изменения из приложения. Заполняется само, руками не нужно.
+        type: string
+        required: true
+      title:
+        description: Что записали
+        type: string
+        required: false
+
+permissions:
+  contents: write
+
+# Записи идут строго по очереди. queue: max обязателен: без него
+# новая запись отменяла бы предыдущую, которая ещё ждёт.
+concurrency:
+  group: records
+  queue: max
+
+jobs:
+  save:
+    runs-on: ubuntu-slim
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - name: Сохранить
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          node scripts/apply.mjs

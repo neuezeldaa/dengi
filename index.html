@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <title>Деньги на двоих</title>
+    <meta
+      name="description"
+      content="Учёт трат для пары: общий бюджет, лимиты и пять шагов финансовой грамотности на своих цифрах."
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <!-- Страница ходит только на свой сайт и в API GitHub, чужие скрипты не выполняются. -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; connect-src https://api.github.com; img-src 'self' data:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#1b1722" media="(prefers-color-scheme: dark)" />
+    <meta name="apple-mobile-web-app-title" content="Деньги" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="icons/icon-180.png" />
+    <link rel="stylesheet" href="css/style.css" />
+    <script type="module" src="js/app.js"></script>
+  </head>
+  <body>
+    <main id="boot" class="full wait">
+      <h1 id="bT">Открываю записи</h1>
+      <p id="bP" class="dim">Ещё секунду.</p>
+      <div class="acts" id="bA" hidden><button class="btn2" data-act="rekey">Вставить новый ключ</button></div>
+    </main>
+
+    <main id="connect" class="full" hidden>
+      <form aria-label="Вход" autocomplete="off">
+        <div class="hi">
+          <h1>Деньги на двоих</h1>
+          <p>
+            Общий учёт трат для пары. Слева растут его траты, справа её, снизу общие. Записи хранятся на GitHub, а сохраняет их
+            GitHub Actions.
+          </p>
+        </div>
+        <div class="compo in">
+          <div class="half a"></div>
+          <div class="half b"></div>
+          <div class="ab">
+            <label class="wide" for="kKey">Приглашение или ключ GitHub</label>
+            <textarea
+              id="kKey"
+              rows="1"
+              spellcheck="false"
+              autocapitalize="off"
+              autocomplete="off"
+              placeholder="Вставьте сюда"
+            ></textarea>
+            <button class="btn" id="kGo">Подключить</button>
+            <p class="err wide" id="kE" role="alert"></p>
+          </div>
+        </div>
+        <div class="hf">
+          <details id="kMore">
+            <summary>Подключаю впервые, ключа ещё нет</summary>
+            <ol class="how">
+              <li>
+                <a id="kNew" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener"
+                  >Откройте страницу нового ключа</a
+                >: срок и права там уже выбраны.
+              </li>
+              <li>В Repository access выберите Only select repositories и отметьте только <b id="kName">этот репозиторий</b>.</li>
+              <li>Проверьте, что в Permissions стоят Contents: Read-only и Actions: Read and write.</li>
+              <li>Нажмите Generate token, скопируйте ключ и вставьте в поле выше.</li>
+            </ol>
+            <label class="fld"
+              >Репозиторий<input id="kRepo" spellcheck="false" autocapitalize="off" placeholder="владелец/репозиторий"
+            /></label>
+            <p class="dim">Ключ хранится только на этом телефоне.</p>
+          </details>
+          <span class="acts"
+            ><button type="button" class="link" id="kBack" data-act="back" hidden>Вернуться к записям</button>
+            <button type="button" class="link" data-act="demo">Посмотреть пример</button></span
+          >
+        </div>
+      </form>
+    </main>
+
+    <main id="notice" class="full" hidden>
+      <div class="hi">
+        <h1>Записи увидят все</h1>
+        <p>
+          Этот бюджет хранится в открытом репозитории на GitHub. Суммы, даты, категории и заметки может прочитать любой человек, а
+          удалённое остаётся в истории изменений. Решайте сами, подходит ли вам это.
+        </p>
+      </div>
+      <div class="compo in">
+        <div class="half a"></div>
+        <div class="half b"></div>
+        <div class="ab">
+          <button class="btn" data-act="agreeOpen">Понятно, подключить</button>
+          <button class="link" data-act="refuse">Не подключаться</button>
+        </div>
+      </div>
+    </main>
+
+    <main id="whose" class="full" hidden>
+      <div class="hi">
+        <h1>Чей это телефон?</h1>
+        <p>Новые траты будут сразу записываться на этого человека. В каждой записи это можно поменять.</p>
+      </div>
+      <div class="compo duo">
+        <button class="half a" data-act="iam" data-w="a" id="wA"></button>
+        <button class="half b" data-act="iam" data-w="b" id="wB"></button>
+      </div>
+    </main>
+
+    <main id="hello" class="full" hidden>
+      <form aria-label="Имена и валюта" autocomplete="off">
+        <div class="hi">
+          <h1>Деньги на двоих</h1>
+          <p>
+            Записывайте, на что тратите. Слева растут ваши траты, справа её, снизу общие, а посередине видно, сколько ещё
+            свободно.
+          </p>
+        </div>
+        <div class="compo">
+          <div class="half a">
+            <label for="hA">Как вас зовут</label
+            ><input id="hA" maxlength="14" placeholder="Имя" autocapitalize="words" spellcheck="false" />
+          </div>
+          <div class="half b">
+            <label for="hB">Как зовут девушку</label
+            ><input id="hB" maxlength="14" placeholder="Имя" autocapitalize="words" spellcheck="false" />
+          </div>
+          <div class="ab">
+            <label>Валюта<select id="hC"></select></label><button class="btn" id="hGo">Начать</button>
+          </div>
+        </div>
+        <div class="hf">
+          <p class="err" id="hE" role="alert"></p>
+          <span class="dim" id="hV"></span>
+        </div>
+      </form>
+    </main>
+
+    <div id="app" hidden>
+      <header class="top">
+        <a class="brand" href="#month" data-act="go" data-v="month"
+          ><svg viewBox="0 0 26 26" aria-hidden="true">
+            <path fill="var(--a)" d="M0 0h8v15H0z" />
+            <path fill="var(--b)" d="M20 0h6v15h-6z" />
+            <path fill="var(--s)" d="M0 17h26v9H0z" /></svg
+          >Деньги на двоих</a
+        >
+        <nav aria-label="Разделы">
+          <button data-act="go" data-v="month">Месяц</button><button data-act="go" data-v="records">Записи</button
+          ><button data-act="go" data-v="learn">Учимся</button>
+        </nav>
+        <button class="btn" data-act="add"><svg class="i" data-i="plus"></svg>Записать</button>
+        <button class="ib" id="net" data-act="net" hidden></button>
+        <button class="ib" data-act="gear" aria-label="Настройки"><svg class="i" data-i="gear"></svg></button>
+      </header>
+      <div class="note" id="nDemo" hidden>
+        <span>Это пример, цифры выдуманы</span><button class="link" data-act="undemo">Начать свой</button>
+      </div>
+      <div class="note" id="nNet" role="status" hidden></div>
+
+      <main>
+        <div class="mon">
+          <button class="ib" data-act="mon" data-n="-1" aria-label="Предыдущий месяц"><svg class="i" data-i="left"></svg></button>
+          <h1 id="mName" aria-live="polite"></h1>
+          <button class="ib" id="mNext" data-act="mon" data-n="1" aria-label="Следующий месяц">
+            <svg class="i" data-i="right"></svg></button
+          ><button class="link" id="mNow" data-act="now" hidden>К текущему</button>
+        </div>
+
+        <section id="vMonth" aria-label="Месяц">
+          <div class="sumup">
+            <div class="k" id="kK"></div>
+            <div class="n" id="kN"></div>
+            <p class="say" id="kS"></p>
+          </div>
+          <p class="deal" id="kD" hidden></p>
+          <div class="deal inv" id="kI" hidden></div>
+          <dl class="facts" id="facts"></dl>
+          <div class="pic" role="group" aria-label="Картина месяца: слева и справа личные траты, снизу общие">
+            <div class="tabs" id="tabs"></div>
+            <div class="field still" id="field"></div>
+            <div class="under" id="under"></div>
+          </div>
+          <div class="cols">
+            <div id="cats"></div>
+            <div>
+              <div id="pace" hidden>
+                <h2 id="pT"></h2>
+                <div class="keys" id="pK"></div>
+                <div id="chart"></div>
+              </div>
+              <div id="last"></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="vRecords" class="recs" aria-label="Записи" hidden>
+          <div>
+            <div class="tools">
+              <label class="find"
+                ><span class="vh">Поиск по записям месяца</span><svg class="i" data-i="search"></svg
+                ><input id="q" type="search" placeholder="Найти: кофе, аренда, 1250" autocomplete="off"
+              /></label>
+              <div class="seg" id="rW" role="group" aria-label="Чьи записи"></div>
+            </div>
+            <div id="list"></div>
+          </div>
+          <div class="cal" id="cal"></div>
+        </section>
+
+        <section id="vLearn" aria-label="Учимся" hidden>
+          <div class="intro">
+            <h1>Пять шагов к порядку в деньгах</h1>
+            <p>Каждый шаг считается по вашим записям и опирается на предыдущий. Торопиться некуда: первый занимает две недели.</p>
+            <div class="prog" id="prog" role="img"></div>
+          </div>
+          <div class="step" id="s1">
+            <div>
+              <h2>Две недели просто записывайте</h2>
+              <p>
+                Ничего пока не урезайте. Записывайте каждую трату, даже самую мелкую: именно мелочи обычно удивляют в конце
+                месяца.
+              </p>
+              <p class="st"></p>
+            </div>
+            <div class="w" id="w1"></div>
+          </div>
+          <div class="step" id="s2">
+            <div>
+              <h2>Отделите нужное от желаемого</h2>
+              <p>
+                Нужное — то, без чего месяц не прожить: жильё, еда, дорога, лекарства. Остальное желаемое. Есть ориентир 50/30/20:
+                до половины дохода на нужное, до 30% на желаемое, от 20% откладывать. Это не закон: если аренда дорогая, нужное
+                займёт больше.
+              </p>
+              <p class="st"></p>
+            </div>
+            <div class="w" id="w2"></div>
+          </div>
+          <div class="step" id="s3">
+            <div>
+              <h2>Поставьте два-три лимита</h2>
+              <p>
+                Лимит нужен не на всё, а на категории, где траты вас удивили. Берите чуть меньше привычного, например на 10%:
+                такой легче выдержать, чем резкий запрет.
+              </p>
+              <p class="st"></p>
+            </div>
+            <div class="w" id="w3"></div>
+          </div>
+          <div class="step" id="s4">
+            <div>
+              <h2>Соберите подушку безопасности</h2>
+              <p>
+                Это деньги на три месяца нужных трат: на случай, если кто-то останется без работы или сломается что-то дорогое.
+                Держите их отдельно от карты, которой платите каждый день.
+              </p>
+              <p class="st"></p>
+            </div>
+            <div class="w" id="w4"></div>
+          </div>
+          <div class="step" id="s5">
+            <div>
+              <h2>Раз в месяц смотрите на цифры вместе</h2>
+              <p>
+                Полчаса, без упрёков. Что удивило? Какая трата того стоила? Что меняем дальше? Договорённость запишите здесь, и
+                она появится в начале следующего месяца.
+              </p>
+              <p class="st"></p>
+            </div>
+            <div class="w">
+              <div id="w5"></div>
+              <label class="fld"
+                ><span id="agL"></span
+                ><textarea
+                  id="ag"
+                  maxlength="400"
+                  placeholder="Например: доставку заказываем только по пятницам"
+                ></textarea></label
+              ><button class="btn" data-act="agree">Сохранить договорённость</button>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <nav class="bar" aria-label="Разделы">
+        <button data-act="go" data-v="month"><svg class="i" data-i="field"></svg>Месяц</button
+        ><button data-act="go" data-v="records"><svg class="i" data-i="list"></svg>Записи</button
+        ><button data-act="go" data-v="learn"><svg class="i" data-i="cap"></svg>Учимся</button
+        ><button class="btn" data-act="add"><svg class="i" data-i="plus"></svg>Записать</button>
+      </nav>
+    </div>
+
+    <dialog id="dEntry" aria-labelledby="eT">
+      <form class="box" id="fEntry" novalidate autocomplete="off">
+        <div class="dh">
+          <h2 id="eT"></h2>
+          <button type="button" class="ib" data-act="close" aria-label="Закрыть"><svg class="i" data-i="x"></svg></button>
+        </div>
+        <div class="dc">
+          <fieldset>
+            <legend class="vh">Что записать</legend>
+            <div class="seg">
+              <label><input type="radio" name="t" value="out" id="tOut" />Трата</label
+              ><label><input type="radio" name="t" value="in" id="tIn" />Доход</label
+              ><label><input type="radio" name="t" value="save" id="tSave" />Отложили</label>
+            </div>
+          </fieldset>
+          <div>
+            <label class="amt"
+              ><span class="vh">Сумма</span><input id="eSum" inputmode="decimal" placeholder="0" enterkeyhint="done" /><i
+                id="eCur"
+                aria-hidden="true"
+              ></i
+            ></label>
+            <p class="err" id="eErr" role="alert"></p>
+          </div>
+          <fieldset>
+            <legend id="eWL"></legend>
+            <div class="whos" id="eWho"></div>
+          </fieldset>
+          <fieldset id="eCF">
+            <legend>На что</legend>
+            <div class="chips" id="eCat"></div>
+          </fieldset>
+          <fieldset>
+            <legend>Когда</legend>
+            <div class="chips">
+              <label class="pick"><input type="radio" name="dm" value="t" id="dmT" /><span>Сегодня</span></label
+              ><label class="pick"><input type="radio" name="dm" value="y" id="dmY" /><span>Вчера</span></label
+              ><input type="radio" name="dm" value="o" id="dmO" class="vh" tabindex="-1" aria-hidden="true" /><label
+                class="pick"
+                id="dPick"
+                ><input type="date" id="eDate" /><span><svg class="i" data-i="cal"></svg><em id="eDT"></em></span
+              ></label>
+            </div>
+          </fieldset>
+          <label class="fld"><span id="eNL">Заметка</span><input id="eNote" maxlength="120" placeholder="Необязательно" /></label>
+        </div>
+        <div class="df">
+          <button class="btn" id="eGo"></button
+          ><button type="button" class="btn2" id="eRe" data-act="again"><svg class="i" data-i="repeat"></svg>Повторить</button
+          ><button type="button" class="btn2" id="eDel" data-act="del"><svg class="i" data-i="trash"></svg>Удалить</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="dCat" aria-labelledby="cT">
+      <div class="box">
+        <div class="dh">
+          <h2 id="cT"></h2>
+          <button type="button" class="ib" data-act="close" aria-label="Закрыть"><svg class="i" data-i="x"></svg></button>
+        </div>
+        <div class="dc" id="cB"></div>
+        <div class="df" id="cF"></div>
+      </div>
+    </dialog>
+
+    <dialog id="dPlan" aria-labelledby="pnT">
+      <form class="box" id="fPlan" novalidate autocomplete="off">
+        <div class="dh">
+          <h2 id="pnT"></h2>
+          <button type="button" class="ib" data-act="close" aria-label="Закрыть"><svg class="i" data-i="x"></svg></button>
+        </div>
+        <div class="dc" id="pnB"></div>
+        <div class="df"><button class="btn">Сохранить план</button></div>
+      </form>
+    </dialog>
+
+    <dialog id="dSet" aria-labelledby="stT">
+      <div class="box">
+        <div class="dh">
+          <h2 id="stT">Настройки</h2>
+          <button type="button" class="ib" data-act="close" aria-label="Закрыть"><svg class="i" data-i="x"></svg></button>
+        </div>
+        <div class="dc" id="stB"></div>
+      </div>
+    </dialog>
+
+    <div id="toast" role="status" aria-live="polite" popover="manual" hidden></div>
+    <div class="tip" id="tip" hidden></div>
+  </body>
+</html>

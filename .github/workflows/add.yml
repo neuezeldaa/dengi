@@ -1,0 +1,67 @@
+# Та же запись без приложения: Actions → «Записать трату» → Run workflow.
+name: Записать трату
+run-name: Трата из формы
+
+on:
+  workflow_dispatch:
+    inputs:
+      sum:
+        description: Сколько, например 1250,50
+        type: string
+        required: true
+      category:
+        description: На что
+        type: choice
+        required: true
+        options:
+          - Продукты
+          - Кафе и доставка
+          - Жильё и коммуналка
+          - Транспорт
+          - Здоровье
+          - Связь и подписки
+          - Одежда и обувь
+          - Красота
+          - Развлечения
+          - Подарки
+          - Вещи для дома
+          - Кредиты и долги
+          - Другое
+      who:
+        description: Чья трата, как в приложении
+        type: choice
+        required: true
+        options:
+          - Общая
+          - Слева
+          - Справа
+      date:
+        description: Дата вида 2026-12-31. Пусто значит сегодня.
+        type: string
+        required: false
+      note:
+        description: Заметка
+        type: string
+        required: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: records
+  queue: max
+
+env:
+  TZ: Europe/Moscow # по этому времени считается «сегодня»
+
+jobs:
+  save:
+    runs-on: ubuntu-slim
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - name: Сохранить
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          node scripts/apply.mjs
