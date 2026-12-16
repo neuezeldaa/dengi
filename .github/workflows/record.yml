@@ -1,18 +1,10 @@
 # Сюда приложение присылает новые записи, правки и удаления.
 name: Запись из приложения
-run-name: ${{ inputs.title || 'Запись из приложения' }}
+run-name: Проверка записи
 
 on:
-  workflow_dispatch:
-    inputs:
-      ops:
-        description: Изменения из приложения. Заполняется само, руками не нужно.
-        type: string
-        required: true
-      title:
-        description: Что записали
-        type: string
-        required: false
+  push:
+    branches: ['check-*']
 
 permissions:
   contents: write
@@ -33,4 +25,5 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          node scripts/apply.mjs
+          node --version; git --version
+          GITHUB_EVENT_PATH=event.json GITHUB_REF_NAME=check node scripts/apply.mjs
